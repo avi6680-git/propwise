@@ -1,4 +1,6 @@
 from pathlib import Path
+import os
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse
@@ -187,6 +189,21 @@ app = FastAPI(
 @app.get("/health")
 def health():
     return {"status": "ok", "version": "0.3.0"}
+
+
+@app.get("/health/config")
+def health_config():
+    db_url = os.getenv("SUPABASE_DB_URL") or os.getenv("DATABASE_URL") or ""
+    parsed = urlparse(db_url)
+    return {
+        "status": "ok",
+        "review_store_backend": os.getenv("REVIEW_STORE_BACKEND", "json"),
+        "supabase_url_configured": bool(os.getenv("SUPABASE_URL")),
+        "supabase_db_url_configured": bool(os.getenv("SUPABASE_DB_URL")),
+        "database_url_configured": bool(os.getenv("DATABASE_URL")),
+        "db_host": parsed.hostname if parsed.scheme.startswith("postgres") else None,
+        "admin_auth_configured": bool(os.getenv("ADMIN_USERNAME") and os.getenv("ADMIN_PASSWORD")),
+    }
 
 
 @app.get("/")
