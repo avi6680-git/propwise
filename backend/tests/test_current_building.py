@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from app.address_resolver import resolve_israel_address
 from app import current_building
+
+current_building.REVIEW_FACTS_PATH = Path(__file__).parent / "fixtures" / "review_facts.json"
 
 
 TARGET_ADDRESSES = [
@@ -248,6 +252,34 @@ def test_unresolved_scan_is_not_guessed_and_fact_requires_evidence():
         assert attempt["page_sheet"] is None
         assert attempt["exact_label_table"] is None
         assert attempt["evidence"]
+
+
+def test_current_building_can_load_verified_facts_from_postgres(monkeypatch):
+    monkeypatch.setenv("REVIEW_STORE_BACKEND", "postgres")
+    monkeypatch.setattr(
+        current_building,
+        "load_verified_review_facts_from_postgres",
+        lambda building_file_number: [
+            {
+                "fact_id": "pg-fact",
+                "document_id": "{DOC}",
+                "field": "permit_status",
+                "permit_number": f"{building_file_number}00",
+                "verified_value": "approved",
+                "verification_level": "human_verified",
+                "deleted": False,
+                "source_document_id": "{DOC}",
+                "source_url": "https://example.test",
+                "page_sheet": "1",
+                "exact_label_table": "permit header",
+            }
+        ],
+    )
+
+    facts = current_building.load_verified_review_facts("664601")
+
+    assert facts[0]["fact_id"] == "pg-fact"
+    assert facts[0]["permit_number"] == "66460100"
 
 
 def test_amendments_are_not_counted_twice_or_aggregated():

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from html.parser import HTMLParser
 from datetime import datetime
@@ -8,6 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import psycopg
+from psycopg.rows import dict_row
 from shapely.geometry import shape
 
 
@@ -590,7 +593,34 @@ def observed_vs_permitted_consistency(observed_existing: dict[str, Any], snapsho
     }
 
 
-def load_verified_review_facts(building_file_number: str) -> list[dict[str, Any]]:
+def database_url() -> str | None:
+    url = os.getenv("SUPABASE_DB_URL") or os.getenv("DATABASE_URL")
+    if not url:
+        return None
+    return url.replace("postgresql+psycopg://", "postgresql://", 1)
+
+
+def load_verified_review_facts_from_postgres(building_file_number: str) -> list[dict[str, Any]]:
+    url = database_url()
+    if not url:
+        return []
+    with psycopg.connect(url, row_factory=dict_row) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                select payload
+                from review_facts
+                where deleted = false
+                  and verification_level <> 'machine_candidate'
+                  and permit_number like %s
+                order by updated_at, fact_id
+                """,
+                (f"{building_file_number}%",),
+            )
+            return [row["payload"] for row in cur.fetchall()]
+
+
+def load_verified_review_facts_from_json(building_file_number: str) -> list[dict[str, Any]]:
     if not REVIEW_FACTS_PATH.exists():
         return []
     try:
@@ -606,6 +636,17 @@ def load_verified_review_facts(building_file_number: str) -> list[dict[str, Any]
             continue
         facts.append(fact)
     return facts
+
+
+def load_verified_review_facts(building_file_number: str) -> list[dict[str, Any]]:
+    if os.getenv("REVIEW_STORE_BACKEND", "json").strip().lower() == "postgres":
+        try:
+            facts = load_verified_review_facts_from_postgres(building_file_number)
+            if facts:
+                return facts
+        except psycopg.Error:
+            pass
+    return load_verified_review_facts_from_json(building_file_number)
 
 
 def fact_value(facts: list[dict[str, Any]], field: str, *, whole_property_only: bool = False) -> dict[str, Any] | None:
