@@ -604,7 +604,7 @@ def load_verified_review_facts_from_postgres(building_file_number: str) -> list[
     url = database_url()
     if not url:
         return []
-    with psycopg.connect(url, row_factory=dict_row) as conn:
+    with psycopg.connect(url, row_factory=dict_row, connect_timeout=5) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -644,7 +644,7 @@ def load_verified_review_facts(building_file_number: str) -> list[dict[str, Any]
             facts = load_verified_review_facts_from_postgres(building_file_number)
             if facts:
                 return facts
-        except psycopg.Error:
+        except Exception:
             pass
     return load_verified_review_facts_from_json(building_file_number)
 

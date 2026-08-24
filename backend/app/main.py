@@ -4,6 +4,8 @@ from urllib.parse import urlparse
 
 from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse
+import psycopg
+from psycopg.rows import dict_row
 from app.address_resolver import AddressResolutionError, resolve_israel_address
 from app.admin_review import router as admin_review_router
 from app.routers.properties import router as properties_router
@@ -191,19 +193,75 @@ def health():
     return {"status": "ok", "version": "0.3.0"}
 
 
+def configured_database_url() -> str:
+    return (
+        os.getenv("SUPABASE_DB_URL")
+        or os.getenv("DATABASE_URL")
+        or ""
+    ).replace("postgresql+psycopg://", "postgresql://", 1)
+
+
+def configured_database_host(db_url: str) -> str | None:
+    if not db_url:
+        return None
+    parsed = urlparse(db_url)
+    if parsed.hostname:
+        return parsed.hostname
+    for part in db_url.split():
+        if part.startswith("host="):
+            return part.split("=", 1)[1]
+    return None
+
+
 @app.get("/health/config")
 def health_config():
-    db_url = os.getenv("SUPABASE_DB_URL") or os.getenv("DATABASE_URL") or ""
-    parsed = urlparse(db_url)
+    db_url = configured_database_url()
     return {
         "status": "ok",
         "review_store_backend": os.getenv("REVIEW_STORE_BACKEND", "json"),
         "supabase_url_configured": bool(os.getenv("SUPABASE_URL")),
         "supabase_db_url_configured": bool(os.getenv("SUPABASE_DB_URL")),
         "database_url_configured": bool(os.getenv("DATABASE_URL")),
-        "db_host": parsed.hostname if parsed.scheme.startswith("postgres") else None,
+        "db_host": configured_database_host(db_url),
+        "db_url_parseable": bool(configured_database_host(db_url)),
         "admin_auth_configured": bool(os.getenv("ADMIN_USERNAME") and os.getenv("ADMIN_PASSWORD")),
     }
+
+
+@app.get("/health/review-store")
+def health_review_store():
+    db_url = configured_database_url()
+    if os.getenv("REVIEW_STORE_BACKEND", "json").strip().lower() != "postgres":
+        return {"status": "disabled", "backend": os.getenv("REVIEW_STORE_BACKEND", "json")}
+    if not db_url:
+        return {"status": "missing_database_url", "backend": "postgres"}
+    try:
+        with psycopg.connect(db_url, row_factory=dict_row, connect_timeout=5) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select
+                      count(*) filter (where deleted = false) as review_facts_count,
+                      count(*) filter (
+                        where deleted = false
+                          and verification_level <> 'machine_candidate'
+                      ) as verified_facts_count
+                    from review_facts
+                    """
+                )
+                row = cur.fetchone()
+                return {
+                    "status": "ok",
+                    "backend": "postgres",
+                    "review_facts_count": row["review_facts_count"],
+                    "verified_facts_count": row["verified_facts_count"],
+                }
+    except Exception as exc:
+        return {
+            "status": "connection_failed",
+            "backend": "postgres",
+            "error_type": type(exc).__name__,
+        }
 
 
 @app.get("/")
