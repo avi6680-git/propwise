@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PropWise — Professional MVP</title>
+<style>
+:root{
+  --nav:#0b1730; --nav2:#122246; --purple:#6c4ff8; --purple2:#8a6cff;
+  --bg:#f6f8fc; --card:#ffffff; --line:#e6e9ef; --ink:#121826; --muted:#6d7480;
+  --green:#16a465; --green-bg:#eaf8f1; --orange:#f39a28; --red:#e35656; --blue:#3f7cf4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Hebrew",sans-serif;color:var(--ink)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh;direction:ltr}
+.sidebar{background:var(--nav);color:#fff;padding:22px 14px;direction:rtl;display:flex;flex-direction:column}
+.brand{font-size:28px;font-weight:900;margin:2px 10px 22px;display:flex;align-items:center;gap:9px}
+.brand .mark{width:28px;height:28px;border:2px solid #8d6cff;border-radius:4px;transform:skew(-6deg);display:inline-grid;place-items:center;color:#8d6cff;font-size:16px}
+.navitem{width:100%;border:0;background:transparent;color:#d5dbec;text-align:right;padding:12px 14px;border-radius:9px;font-size:15px;margin:3px 0;cursor:pointer}
+.navitem.active{background:linear-gradient(90deg,#5537da,#7656ff);color:white;box-shadow:0 7px 18px #0003}
+.probox,.checks{background:var(--nav2);border:1px solid #20355f;border-radius:11px;padding:16px;margin-top:16px}
+.probox b{display:block;margin-bottom:7px}.probox p,.checks p{font-size:12px;color:#c4cce1;line-height:1.5;margin:0 0 10px}
+.upgrade{width:100%;background:#6d4cf5;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}
+.sidefoot{margin-top:auto;font-size:13px;color:#c6cde0;line-height:2.4;padding:0 10px}
+
+.main{direction:rtl;min-width:0}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;direction:ltr}
+.search{width:min(520px,55vw);border:1px solid #d9dee7;border-radius:8px;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;direction:rtl}
+.search input{border:0;outline:0;width:100%;font-size:15px}
+.topicons{display:flex;gap:14px;align-items:center}.topicons span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:#fff}
+.content{padding:24px 26px 36px;max-width:1500px;margin:auto}
+.titleline{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.titleline h1{margin:0;font-size:28px}.subtitle{color:var(--muted);font-size:14px;margin-top:5px}
+.actions{display:flex;gap:8px}.btn{border-radius:8px;padding:10px 13px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}.btn.primary{background:var(--purple);border-color:var(--purple);color:white}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.span3{grid-column:span 3}
+.heroLeft{grid-column:span 8;padding:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;min-height:280px}
+.heroRight{grid-column:span 4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.photo{position:relative;background:linear-gradient(#90b5cc 0 35%,#81976e 36% 52%,#b6afa5 53%);min-height:280px}
+.building{position:absolute;width:64%;height:60%;right:17%;bottom:12%;background:#d3c8bb;box-shadow:0 5px 18px #0004}
+.building:before{content:"";position:absolute;inset:8% 7%;background:repeating-linear-gradient(90deg,#596e76 0 13%,#d8cfc4 13% 25%);opacity:.75}
+.photoTag{position:absolute;bottom:14px;right:14px;background:#111a;color:white;padding:8px 11px;border-radius:7px;font-size:13px}
+.map{position:relative;background:
+linear-gradient(30deg,#eef2ef 20%,transparent 20% 24%,#f8f9f7 24% 52%,transparent 52%),
+linear-gradient(120deg,#e7efe9 20%,#f6f7f6 20% 58%,#e9edf3 58%);
+min-height:280px;overflow:hidden}
+.road{position:absolute;background:#d8e1e8;width:130%;height:42px;transform:rotate(-34deg);top:40%;right:-15%}
+.plot{position:absolute;width:48%;height:45%;border:3px solid #6f52ff;background:#7052ff22;transform:rotate(-34deg);top:28%;right:25%;border-radius:3px}
+.pin{position:absolute;width:38px;height:38px;background:#6b4cf4;border-radius:50% 50% 50% 0;transform:rotate(-45deg);right:47%;top:43%;box-shadow:0 4px 12px #6b4cf466}
+.pin:after{content:"";width:11px;height:11px;background:white;border-radius:50%;position:absolute;left:13px;top:13px}
+.scoreRing{width:158px;height:158px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0 84%,#edf0f4 84%);position:relative;margin:10px 0}
+.scoreRing:after{content:"";position:absolute;width:122px;height:122px;border-radius:50%;background:white}
+.scoreRing strong{font-size:38px;z-index:2}.scoreRing small{position:absolute;z-index:2;margin-top:50px;color:var(--muted)}
+.scoreLabel{font-size:19px;color:var(--green);font-weight:900}.muted{color:var(--muted);font-size:13px}
+.tiles{grid-column:span 12;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:9px;padding:15px;text-align:center;min-height:118px}
+.tile .icon{font-size:28px;margin-bottom:8px}.tile b{display:block;font-size:14px}.tile small{color:var(--muted);display:block;margin-top:5px}
+.sectionTitle{font-size:18px;font-weight:900;margin:0 0 13px}
+.metricrow{display:grid;grid-template-columns:135px 1fr 55px;align-items:center;gap:10px;margin:13px 0}
+.bar{height:8px;background:#edf0f3;border-radius:50px;overflow:hidden}.bar i{display:block;height:100%;border-radius:50px;background:var(--green)}
+.bar.orange i{background:var(--orange)}
+.ai{background:#effaf4;border:1px solid #b9e7cf;border-radius:9px;padding:13px 14px;margin-top:18px;line-height:1.65}
+.infoTable{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;font-size:14px}.infoTable div:nth-child(odd){font-weight:700}.infoTable div:nth-child(even){color:#4d5562}
+.link{color:#4d52d9;text-decoration:none;font-weight:700;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-size:12px}
+.pricebox{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pricebox input{padding:11px;border:1px solid var(--line);border-radius:8px;width:100%;font-size:15px}.full{grid-column:1/-1}
+.result{background:var(--green-bg);border:1px solid #bae6ce;border-radius:9px;padding:13px;margin-top:12px}.result strong{color:var(--green);font-size:20px}
+.docs{grid-column:span 12;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.doc{border:1px solid var(--line);border-radius:9px;padding:14px;text-align:center;background:white}.doc .icon{font-size:25px;margin-bottom:6px}.doc b{display:block;font-size:13px}.doc small{color:var(--muted)}
+.bottomnav{display:none}
+.badge{display:inline-block;padding:4px 7px;border-radius:999px;font-size:11px;font-weight:700}.badge.green{background:#e9f8f1;color:#108258}.badge.orange{background:#fff1dd;color:#ae6707}.badge.red{background:#fdecec;color:#ad3939}
+
+@media(max-width:1050px){
+ .app{grid-template-columns:1fr}.sidebar{display:none}.heroLeft,.heroRight,.span8,.span7,.span6,.span5,.span4,.span3{grid-column:span 12}
+ .tiles{grid-template-columns:repeat(3,1fr)}.docs{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:650px){
+ .content{padding:14px}.topbar{padding:0 12px}.search{width:75vw}.heroLeft{grid-template-columns:1fr}
+ .tiles,.docs{grid-template-columns:repeat(2,1fr)}.titleline{flex-direction:column;gap:10px}.pricebox{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark">▥</span>PropWise</div>
+    <button class="navitem active">⌂ סקירת נכס</button>
+    <button class="navitem">⌖ מפה</button>
+    <button class="navitem">▱ זכויות בנייה</button>
+    <button class="navitem">🏢 התחדשות עירונית</button>
+    <button class="navitem">▥ עסקאות בסביבה</button>
+    <button class="navitem">▣ דוחות שמירה</button>
+    <button class="navitem">◎ סריקת הזדמנויות</button>
+    <button class="navitem">⚖ השוואות</button>
+
+    <div class="probox">
+      <b>👑 שדרג לפרו</b>
+      <p>דוחות ללא הגבלה, סריקת הזדמנויות מתקדמת ועוד</p>
+      <button class="upgrade">שדרג עכשיו</button>
+    </div>
+    <div class="checks">
+      <p>היתרה שלך</p>
+      <div style="font-size:27px;font-weight:900">42</div>
+      <p>בדיקות החודש</p>
+      <button class="upgrade">קנה עוד בדיקות</button>
+    </div>
+    <div class="sidefoot">⚙ הגדרות<br/>◉ תמיכה<br/>⇥ התנתקות</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="search">⌕ <input value="הקיבוצים 27, קריית חיים מזרחית, חיפה"></div>
+      <div class="topicons"><span>?</span><span>♟</span><span>א</span></div>
+    </div>
+
+    <div class="content">
+      <div class="titleline">
+        <div>
+          <h1>הקיבוצים 27 ☆</h1>
+          <div class="subtitle">קריית חיים מזרחית, חיפה · עודכן לאחרונה: 23.8.2026</div>
+        </div>
+        <div class="actions"><button class="btn">שתף דוח</button><button class="btn primary">שמור נכס</button></div>
+      </div>
+
+      <div class="grid">
+        <div class="card heroLeft">
+          <div class="photo"><div class="building"></div><div class="photoTag">📷 צפה בתמונות</div></div>
+          <div class="map"><div class="road"></div><div class="plot"></div><div class="pin"></div></div>
+        </div>
+
+        <div class="card heroRight">
+          <div class="sectionTitle">ציון הזדמנות כולל ⓘ</div>
+          <div class="scoreRing"><strong>84</strong><small>מתוך 100</small></div>
+          <div class="scoreLabel">פוטנציאל השבחה: גבוה</div>
+          <div class="muted" style="margin-top:8px">נכס עם פוטנציאל השבחה משמעותי<br/>מעל הממוצע באזור</div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><div class="icon">🏢</div><b>סטטוס כללי</b><small>פרויקט התחדשות עירונית</small><span class="badge green">פעיל</span></div>
+          <div class="tile"><div class="icon">◷</div><b>שלב נוכחי</b><small>החתמות דיירים</small><span class="badge orange">תכנון ראשוני</span></div>
+          <div class="tile"><div class="icon">👤</div><b>יזם</b><small>שדה קוזיה</small><span class="badge green">מזוהה</span></div>
+          <div class="tile"><div class="icon">🏙</div><b>דירות במתחם</b><small>40 קיימות</small><span class="badge green">~200 מתוכננות</span></div>
+          <div class="tile"><div class="icon">↗</div><b>מכפיל דירות</b><small>כ־5.0×</small><span class="badge green">פוטנציאל גבוה</span></div>
+          <div class="tile"><div class="icon">📄</div><b>תב״ע חדשה</b><small>לא אותרה מאושרת</small><span class="badge red">טרם אושרה</span></div>
+        </div>
+
+        <div class="card span6">
+          <h3 class="sectionTitle">פירוט הציון</h3>
+          <div class="metricrow"><span>התחדשות עירונית</span><div class="bar"><i style="width:92%"></i></div><b>92/100</b></div>
+          <div class="metricrow"><span>תכנון וזכויות</span><div class="bar"><i style="width:68%"></i></div><b>68/100</b></div>
+          <div class="metricrow"><span>כלכלה ושוק</span><div class="bar"><i style="width:85%"></i></div><b>85/100</b></div>
+          <div class="metricrow"><span>סיכון</span><div class="bar orange"><i style="width:55%"></i></div><b>55/100</b></div>
+          <div class="ai"><b style="color:var(--green)">✨ סיכום AI</b><br/>הנכס נמצא בתוך מתחם התחדשות עירונית פעיל עם יזם נבחר והליך החתמות מתקדם. הפוטנציאל הכלכלי גבוה, אך יש לקחת בחשבון שטרם אותרה תב״ע חדשה ולכן קיים סיכון ללוחות זמנים.</div>
+        </div>
+
+        <div class="card span6">
+          <h3 class="sectionTitle">עיקרי המידע</h3>
+          <div class="infoTable">
+            <div>כתובת</div><div>הקיבוצים 27, חיפה</div>
+            <div>גוש / חלקה</div><div>11073 / 25</div>
+            <div>ייעוד קרקע</div><div>מגורים</div>
+            <div>שטח מגרש</div><div>כ־4,200 מ״ר</div>
+            <div>בנוי קיים במתחם</div><div>כ־2,300 מ״ר</div>
+            <div>זכויות בנייה קיימות</div><div>לבדיקה סטטוטורית</div>
+            <div>זכויות בנייה נוספות</div><div>פוטנציאל לתוספת משמעותית</div>
+            <div>דירות קיימות בבניין</div><div>4</div>
+            <div>שטח דירה לפי פרסום</div><div>65–75 מ״ר (לא מאומת)</div>
+          </div>
+          <div style="margin-top:12px"><a class="link" href="#">ראה פירוט מלא ›</a></div>
+        </div>
+
+        <div class="card span6">
+          <h3 class="sectionTitle">עסקאות ומחירים בסביבה</h3>
+          <table>
+            <thead><tr><th>כתובת</th><th>תאריך</th><th>גודל</th><th>מחיר</th><th>מחיר למ״ר</th></tr></thead>
+            <tbody>
+              <tr><td>הקיבוצים 23</td><td>01/2026</td><td>70 מ״ר</td><td>₪1,260,000</td><td>₪18,000</td></tr>
+              <tr><td>הקיבוצים 31</td><td>12/2025</td><td>68 מ״ר</td><td>₪1,210,000</td><td>₪17,794</td></tr>
+              <tr style="background:#f2efff"><td>הקיבוצים 27</td><td>03/2026</td><td>65 מ״ר</td><td>₪1,140,000</td><td>₪17,540</td></tr>
+              <tr><td>שדרות הקק״ל 95</td><td>02/2026</td><td>74 מ״ר</td><td>₪1,800,000</td><td>₪24,324</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px"><a class="link" href="#">ראה עוד עסקאות בסביבה ›</a></div>
+        </div>
+
+        <div class="card span6">
+          <h3 class="sectionTitle">בודק מחיר — כמה זה שווה?</h3>
+          <div class="pricebox">
+            <div><label class="muted">הכנס מחיר מבוקש לבדיקה</label><input id="price" type="number" value="1150000"></div>
+            <div><label class="muted">מחיר יעד משוער</label><input id="target" type="number" value="1230000"></div>
+            <button class="btn primary full" onclick="calc()">בדוק מחיר</button>
+          </div>
+          <div class="result" id="result"><strong>המחיר מעניין!</strong><br/>לפי תרחיש ההמחשה, המחיר נמצא בטווח שמצדיק בדיקה מעמיקה.</div>
+          <div style="margin-top:9px"><a class="link" href="#">ראה הסבר מלא לחישוב ›</a></div>
+        </div>
+
+        <div class="card span12">
+          <h3 class="sectionTitle">המסמכים והפעולות הבאות</h3>
+          <div class="docs">
+            <div class="doc"><div class="icon">📄</div><b>דוח זכויות בנייה</b><small>PDF</small></div>
+            <div class="doc"><div class="icon">📋</div><b>נסח טאבו</b><small>הוצא</small></div>
+            <div class="doc"><div class="icon">🗺</div><b>תוכניות בתוקף</b><small>18 זמינות</small></div>
+            <div class="doc"><div class="icon">🏢</div><b>התחדשות עירונית</b><small>פרטים מלאים</small></div>
+            <div class="doc"><div class="icon">♡</div><b>שמור לנכסים</b><small>השוואה</small></div>
+            <div class="doc" style="border:1px dashed #6d4cf5"><div class="icon">🔔</div><b>עקוב אחרי הנכס</b><small>קבל עדכונים חשובים</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+function calc(){
+  const p=+document.getElementById('price').value||0,t=+document.getElementById('target').value||0;
+  const d=t-p, pct=p?d/p*100:0;
+  const el=document.getElementById('result');
+  if(d>=0){el.innerHTML=`<strong>המחיר מעניין!</strong><br/>פער מול מחיר היעד שהוזן: ₪${d.toLocaleString('he-IL')} (${pct.toFixed(1)}%).`;}
+  else {el.innerHTML=`<strong style="color:#c34242">המחיר גבוה מהיעד</strong><br/>פער של ₪${Math.abs(d).toLocaleString('he-IL')} מעל מחיר היעד.`;}
+}
+</script>
+</body>
+</html>

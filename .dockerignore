@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git
+.pytest_cache
+__pycache__
+*.pyc
+backend/data/review_console/documents
+backend/data/review_console/renders
+backend/data/review_console/*.json
+supabase/.temp
+PropWise_backup_*
+*.zip
+*.sha256.txt

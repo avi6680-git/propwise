@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: propwise
+      POSTGRES_USER: propwise
+      POSTGRES_PASSWORD: propwise_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - propwise_db:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://propwise:propwise_dev@db:5432/propwise
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+    depends_on:
+      - db
+
+volumes:
+  propwise_db:
